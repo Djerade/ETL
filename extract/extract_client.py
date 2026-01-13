@@ -17,7 +17,9 @@ def extract_all_sources():
     df_csv = extract_csv("data/clients.csv")
     df_excel = extract_excel("data/clients.xlsx")
     df_json = extract_json("data/clients.json")
-    df_api = extract_api("https://api.exemple.com/clients")
+    # Utilise JSONPlaceholder API (gratuite et publique)
+    # Autres options: "reqres", "randomuser", ou une URL personnalisée
+    df_api = extract_api(api_type="jsonplaceholder")
     
     # Liste des DataFrames à combiner (exclut les DataFrames vides)
     dataframes = []
