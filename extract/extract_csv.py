@@ -11,7 +11,19 @@ def extract_csv(file_path):
         pd.DataFrame: DataFrame contenant les données du CSV
     """
     try:
-        df = pd.read_csv(file_path)
+        # Essaie plusieurs méthodes de lecture pour gérer différents formats
+        df = pd.read_csv(file_path, quotechar='"', skipinitialspace=True)
+        
+        # Nettoie les colonnes qui pourraient avoir des guillemets ou espaces
+        df.columns = df.columns.str.strip().str.replace('"', '')
+        
+        # Nettoie les données : supprime les guillemets et espaces
+        for col in df.columns:
+            if df[col].dtype == 'object':
+                df[col] = df[col].astype(str).str.replace('"', '').str.strip()
+                # Remplace les chaînes vides par NaN
+                df[col] = df[col].replace('', None)
+        
         return df
     except FileNotFoundError:
         print(f"Erreur: Le fichier {file_path} n'existe pas.")

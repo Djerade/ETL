@@ -13,7 +13,6 @@ def run_etl():
     df_transformed = transform_clients(df_raw)
     load_dim_clients(df_transformed, engine)
 
-    print("ETL multi-sources exécuté avec succès")
 
 if __name__ == "__main__":
     run_etl()

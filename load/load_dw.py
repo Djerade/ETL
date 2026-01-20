@@ -1,9 +1,34 @@
+from sqlalchemy import text
+
 def _supports_schemas(engine):
     """
     Vérifie si la base de données supporte les schémas.
     SQLite ne supporte pas les schémas, contrairement à PostgreSQL/MySQL.
     """
     return engine.dialect.name != "sqlite"
+
+def _create_schema_if_not_exists(engine, schema_name):
+    """
+    Crée un schéma dans la base de données s'il n'existe pas déjà.
+    
+    Args:
+        engine: Engine SQLAlchemy
+        schema_name: Nom du schéma à créer
+    """
+    if not _supports_schemas(engine):
+        return  # SQLite ne supporte pas les schémas
+    
+    try:
+        with engine.connect() as conn:
+            # Crée le schéma s'il n'existe pas (syntaxe PostgreSQL)
+            if engine.dialect.name == "postgresql":
+                conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema_name}"))
+            elif engine.dialect.name in ["mysql", "mariadb"]:
+                conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema_name}"))
+            conn.commit()
+            print(f"✓ Schéma '{schema_name}' vérifié/créé")
+    except Exception as e:
+        print(f"⚠ Erreur lors de la création du schéma '{schema_name}': {e}")
 
 def load_staging(df, engine):
     """
@@ -15,6 +40,10 @@ def load_staging(df, engine):
     """
     table_name = "raw_clients"
     schema = "staging" if _supports_schemas(engine) else None
+    
+    # Crée le schéma s'il n'existe pas (pour PostgreSQL/MySQL)
+    if schema:
+        _create_schema_if_not_exists(engine, schema)
     
     # Pour SQLite, on utilise un préfixe dans le nom de la table
     if not _supports_schemas(engine):
@@ -42,6 +71,10 @@ def load_dim_clients(df, engine):
     
     table_name = "dim_clients"
     schema = "dw_core" if _supports_schemas(engine) else None
+    
+    # Crée le schéma s'il n'existe pas (pour PostgreSQL/MySQL)
+    if schema:
+        _create_schema_if_not_exists(engine, schema)
     
     # Pour SQLite, on utilise un préfixe dans le nom de la table
     if not _supports_schemas(engine):

@@ -14,6 +14,9 @@ def transform_clients(df):
     # Supprime les lignes où l'âge est manquant
     df = df.dropna(subset=["age"])
     
+    # Supprime les doubloons
+    df = df.drop_duplicates()
+    
     # Remplit les pays manquants par "Unknown"
     df["pays"] = df["pays"].fillna("Unknown")
 
